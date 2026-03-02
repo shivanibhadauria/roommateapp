@@ -1,13 +1,18 @@
-const mongoose = require("mongoose");
+const { Pool } = require("pg");
 
-const connectDB = async () => {
-  try {
-    await mongoose.connect(process.env.MONGO_URI);
-    console.log("MongoDB Connected");
-  } catch (error) {
-    console.error(error.message);
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: {
+    //  require: true,
+    rejectUnauthorized: false,
+  },
+});
+
+pool.connect()
+  .then(() => console.log("PostgreSQL Connected"))
+  .catch((err) => {
+    console.error("DB Connection Error:", err);
     process.exit(1);
-  }
-};
+  });
 
-module.exports = connectDB;
+module.exports = pool;
